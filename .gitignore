@@ -1,19 +1,24 @@
-# Virtual environments
-venv/
-.venv/
-env/
-
-# Datasets (large; download separately: GTZAN, DALI, lyrics)
-project/data/
+# Dataset (torchvision downloads Fashion-MNIST here)
+data/
+FashionMNIST/
 
 # Model checkpoints and weights
-project/models/
+checkpoints/
 *.pth
 *.pt
 *.ckpt
 *.pkl
 *.h5
-checkpoints/
+
+# Large raw training outputs (keep figures and tables in results/)
+runs/
+wandb/
+lightning_logs/
+
+# Virtual environments
+venv/
+.venv/
+env/
 
 # Python cache
 __pycache__/
@@ -21,6 +26,16 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .cache/
+
+# LaTeX build files (keep report source and PDF)
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls
 
 # Editors / OS
 .vscode/
@@ -30,4 +45,3 @@ Thumbs.db
 
 # Secrets
 .env
-kaggle.json
