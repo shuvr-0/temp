@@ -26,16 +26,47 @@ pip install -r requirements.txt
 
 Fashion-MNIST (about 30 MB) is downloaded into `data/` on the first run. `data/` and `checkpoints/` are ignored by git.
 
-## Usage
+## Reproducing the results
+
+Run everything from the repository root with the virtual environment active. Times are measured on an Intel Arc B580 (Windows 11, PyTorch 2.9.1+xpu).
+
+| Command | What it does | Expected output | Time |
+|---|---|---|---|
+| `python -m pytest -q` | The three required tests, plus a gradient check | `4 passed` | ~3 s |
+| `python experiments/run_all.py --quick` | Tests, then a 2-epoch baseline on 5,000 images | Validation loss 323.99 after epoch 1, 297.26 after epoch 2 | ~8 s |
+| `python experiments/run_all.py --retrain` | Trains all 10 runs from scratch, then every figure and table | Everything under `results/` (see below) | ~8 min |
+| `python experiments/run_all.py` | Same, but reuses checkpoints already in `checkpoints/` | Same files, byte-identical | ~15 s with checkpoints |
+
+Single steps:
 
 ```powershell
-python -m pytest -q                                   # the three required tests
 python -m src.train configs/baseline.yaml --quick     # 5,000 images, 2 epochs
-python -m src.train configs/baseline.yaml             # full baseline run
-python -m src.evaluate configs/baseline.yaml          # validation metrics
+python -m src.train configs/baseline.yaml             # one full run (~45 s, 20 epochs)
+python -m src.figures configs/baseline.yaml           # reconstruction and sample grids, loss curves
+python -m src.compare A                               # experiment table (A, B, E or F)
+python -m src.explore traverse configs/baseline.yaml  # also: interpolate, collapse <normal> <collapsed>
+python -m src.latent_plots configs/latent3.yaml       # class-coloured scatter of posterior means
+python -m src.final_test                              # final test-set numbers
+python -m src.run_table                               # table of every run
 ```
 
-Each run writes `results/<config name>/log.csv` (per-epoch train and validation loss, reconstruction, KL and KL per latent dimension) and `summary.json` (settings, device and training time). The test split is only used with `python -m src.evaluate <config> --split test --final`, once all settings are fixed.
+### What each output is
+
+| File | Contents |
+|---|---|
+| `results/<run>/log.csv` | Per epoch, train and validation: total loss, reconstruction, KL and the KL of each latent dimension (nats per image) |
+| `results/<run>/summary.json` | Settings, epochs run, device, hardware and training time |
+| `results/<run>/reconstructions.png`, `samples.png`, `loss_curves.png` | Validation inputs and reconstructions; 64 samples from the prior; loss curves |
+| `results/latent3*/latent_scatter.png` | Experiment B: posterior means coloured by class, z1–z2, z1–z3, z2–z3 |
+| `results/baseline/traversal.png`, `interpolation.png` | Experiment C |
+| `results/collapse/kl_per_dim.png`, `.md` | Experiment D: KL per latent dimension, baseline against β = 10 |
+| `results/tables/A.md`, `B.md`, `E.md`, `F.md` | Validation reconstruction, KL and negative ELBO, mean ± standard deviation over seeds |
+| `results/tables/test.md` | Final test-set numbers for every run |
+| `results/tables/runs.md` | Every run with settings, hardware, training time and outcome |
+
+All experiment choices use the validation split. The test split is only read by `src.final_test` (and by `python -m src.evaluate <config> --split test --final`), after every setting was fixed.
+
+Expected key numbers (validation, nats per image): baseline negative ELBO 240.63 ± 0.01 over two seeds; β = 0.25 / 1 / 2 give reconstruction 218.38 / 224.63 / 232.34 and KL 27.86 / 15.99 / 10.41; latent size 3 gives 250.09.
 
 ---
 
