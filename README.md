@@ -1,30 +1,51 @@
 # Variational-Autoencoder
 
-A Variational Autoencoder (VAE) learns a probabilistic latent representation of data. The encoder maps an input to a distribution over a latent space, and the decoder reconstructs the input from a sample of that distribution. Training maximises the Evidence Lower Bound (ELBO).
+**Demo video:** _link goes here once uploaded_
+
+A Variational Autoencoder (VAE) learns a probabilistic latent representation of data. The encoder maps an input to a distribution over a latent space, and the decoder reconstructs the input from a sample of that distribution. Training maximises the Evidence Lower Bound (ELBO). This project trains a VAE on Fashion-MNIST (CSE 755).
+
+## Team
+
+| GitHub username | Real name | Student ID | Areas owned |
+|---|---|---|---|
+| shuvr-0 | _TODO_ | _TODO_ | All eight areas (solo project) |
 
 ---
 
 ## Appendix A: Settings and Working
 
-### A.1 Default settings
+### A.1 Settings
 
-The table lists the default configuration, a standard VAE setup for MNIST. Change the values here if your experiments used different ones.
+Every run uses these settings unless the experiment table below changes one of them.
 
 | Setting | Value |
 |---|---|
-| Dataset | MNIST (60,000 train / 10,000 test, 28×28 grayscale) |
+| Dataset | Fashion-MNIST via `torchvision` (28×28 grayscale, 10 classes) |
+| Split | 60,000 train images → 55,000 train / 5,000 validation (split with seed 1345); 10,000 test images used only for final numbers |
 | Input preprocessing | Pixels scaled to [0, 1], flattened to 784 |
-| Encoder | 784 → 400 (ReLU) → two heads: μ (20), log σ² (20) |
-| Latent dimension *d* | 20 |
-| Decoder | 20 → 400 (ReLU) → 784 (Sigmoid) |
+| Encoder | 784 → 400 (ReLU) → two heads: μ (*d*), log σ² (*d*) |
+| Latent dimension *d* | 12 (baseline); 3 (experiment B) |
+| Decoder | *d* → 400 (ReLU) → 784 (Sigmoid) |
 | Prior p(z) | 𝒩(0, I) |
-| Reconstruction loss | Binary cross-entropy, summed over pixels |
-| Regulariser | KL divergence, closed form, β = 1 |
+| Likelihood / reconstruction loss | Bernoulli: binary cross-entropy, summed over pixels |
+| Regulariser | Closed-form KL, weighted by β: 1 (baseline); 0.25 and 2 (experiment A); 0 (experiment E) |
 | Optimiser | Adam, learning rate 1 × 10⁻³ (β₁ = 0.9, β₂ = 0.999) |
 | Batch size | 128 |
 | Epochs | 20 |
 | Weight initialisation | Framework default (Kaiming uniform for linear layers) |
-| Random seed | 42 |
+| Random seed | 1345 (all runs); 1346 as the second seed for experiment F and for repeating the compared runs in A and B |
+
+### A.1b Experiments
+
+| ID | What changes | Runs |
+|---|---|---|
+| Baseline | — | *d* = 12, β = 1, seed 1345 |
+| A | β | β = 0.25, 1, 2 (*d* = 12) |
+| B | Latent size | *d* = 3 vs *d* = 12 (β = 1) |
+| C | — (uses the baseline model) | Latent traversals from −3 to 3; interpolation between two classes |
+| D | Posterior collapse, caused on purpose | Collapsed run vs baseline, KL per latent dimension |
+| E | β | β = 0 (plain autoencoder behaviour) |
+| F | Seed | Baseline with seeds 1345 and 1346 |
 
 ### A.2 Working
 
@@ -99,7 +120,7 @@ For a single pixel with target x = 1 and decoder output x̂ = 0.9:
 BCE = −[1 · log 0.9 + 0 · log 0.1] = −log 0.9 ≈ 0.1054
 ```
 
-The loss for this toy case is 0.1054 + 0.1602 ≈ 0.2656. In training, these terms are summed over all 784 pixels and 20 latent dimensions, then averaged over the batch.
+The loss for this toy case is 0.1054 + 0.1602 ≈ 0.2656. In training, these terms are summed over all 784 pixels and *d* latent dimensions (12 for the baseline), then averaged over the batch.
 
 #### Step 6: Training loop
 
