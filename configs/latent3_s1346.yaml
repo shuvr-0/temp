@@ -1,0 +1,7 @@
+name: latent3_s1346
+beta: 1.0
+latent_dim: 3
+seed: 1346
+epochs: 20
+lr: 0.001
+batch_size: 128
