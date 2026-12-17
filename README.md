@@ -70,7 +70,7 @@ Every run uses these settings unless the experiment table below changes one of t
 | A | β | β = 0.25, 1, 2 (*d* = 12) |
 | B | Latent size | *d* = 3 vs *d* = 12 (β = 1) |
 | C | — (uses the baseline model) | Latent traversals from −3 to 3; interpolation between two classes |
-| D | Posterior collapse, caused on purpose | Collapsed run vs baseline, KL per latent dimension |
+| D | Posterior collapse, caused on purpose with a large β | β = 10 (*d* = 12, seed 1345) vs baseline, KL per latent dimension |
 | E | β | β = 0 (plain autoencoder behaviour) |
 | F | Seed | Baseline with seeds 1345 and 1346 |
 

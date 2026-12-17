@@ -1,0 +1,7 @@
+name: collapse_beta10
+beta: 10.0
+latent_dim: 12
+seed: 1345
+epochs: 20
+lr: 0.001
+batch_size: 128
