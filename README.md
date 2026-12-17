@@ -10,6 +10,33 @@ A Variational Autoencoder (VAE) learns a probabilistic latent representation of 
 |---|---|---|---|
 | shuvr-0 | _TODO_ | _TODO_ | All eight areas (solo project) |
 
+## Setup
+
+Tested on Windows 11 with Python 3.12 and an Intel Arc B580 GPU (PyTorch XPU backend). The code picks the best device on its own: NVIDIA CUDA, then Intel Arc (XPU), then CPU. Pass `--device cpu` to force the CPU.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+# Intel Arc GPU (XPU build of PyTorch):
+pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/xpu
+# NVIDIA GPU instead: use --index-url https://download.pytorch.org/whl/cu126
+# CPU only: leave out --index-url
+pip install -r requirements.txt
+```
+
+Fashion-MNIST (about 30 MB) is downloaded into `data/` on the first run. `data/` and `checkpoints/` are ignored by git.
+
+## Usage
+
+```powershell
+python -m pytest -q                                   # the three required tests
+python -m src.train configs/baseline.yaml --quick     # 5,000 images, 2 epochs
+python -m src.train configs/baseline.yaml             # full baseline run
+python -m src.evaluate configs/baseline.yaml          # validation metrics
+```
+
+Each run writes `results/<config name>/log.csv` (per-epoch train and validation loss, reconstruction, KL and KL per latent dimension) and `summary.json` (settings, device and training time). The test split is only used with `python -m src.evaluate <config> --split test --final`, once all settings are fixed.
+
 ---
 
 ## Appendix A: Settings and Working
