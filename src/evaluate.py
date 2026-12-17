@@ -11,6 +11,7 @@ import torch
 
 from .config import load_config
 from .data import make_loaders
+from .device import pick_device
 from .loss import vae_loss
 from .model import VAE
 
@@ -45,12 +46,13 @@ def main():
     p.add_argument("--final", action="store_true", help="required to touch the test set")
     p.add_argument("--checkpoint-dir", default="checkpoints")
     p.add_argument("--data-dir", default="data")
+    p.add_argument("--device", help="cpu, cuda, xpu or xpu:N (default: best available)")
     args = p.parse_args()
     if args.split == "test" and not args.final:
         p.error("the test set is for final numbers only: add --final")
 
     cfg = load_config(args.config)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = pick_device(args.device)
     model = VAE(cfg.latent_dim).to(device)
     model.load_state_dict(torch.load(Path(args.checkpoint_dir) / f"{cfg.name}.pt", map_location=device))
     _, val_loader, test_loader = make_loaders(cfg.batch_size, cfg.seed, args.data_dir)
