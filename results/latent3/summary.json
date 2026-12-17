@@ -1,0 +1,29 @@
+{
+  "config": {
+    "name": "latent3",
+    "beta": 1.0,
+    "latent_dim": 3,
+    "seed": 1345,
+    "epochs": 20,
+    "lr": 0.001,
+    "batch_size": 128
+  },
+  "quick": false,
+  "epochs_run": 20,
+  "device": "xpu:0",
+  "hardware": "Intel(R) Arc(TM) B580 Graphics",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "torch": "2.9.1+xpu",
+  "train_seconds": 45.2,
+  "final_val": {
+    "total": 250.3656625488281,
+    "recon": 242.32621782226562,
+    "kl": 8.039444998168946,
+    "neg_elbo": 250.3656625488281,
+    "kl_per_dim": [
+      2.7102150917053223,
+      2.7115488052368164,
+      2.6176815032958984
+    ]
+  }
+}

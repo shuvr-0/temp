@@ -1,0 +1,5 @@
+setting,run,beta,latent_dim,seed,val_recon,val_kl,val_neg_elbo
+d=3,latent3,1.0,3,1345,242.321,8.039,250.36
+d=3,latent3_s1346,1.0,3,1346,241.801,8.023,249.824
+d=12,baseline,1.0,12,1345,224.717,15.904,240.621
+d=12,baseline_s1346,1.0,12,1346,224.551,16.082,240.634
