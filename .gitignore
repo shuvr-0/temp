@@ -1,5 +1,5 @@
 # Dataset (torchvision downloads Fashion-MNIST here)
-data/
+/data/
 FashionMNIST/
 
 # Model checkpoints and weights
